@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Artboy · Luke’s feedback, traced and fixed</title>
+  <style>
+    :root { --ink:#171512; --paper:#f4efe3; --orange:#f26b21; --blue:#2255ad; --muted:#736d62; --line:#c8bfae; --green:#1c7047; }
+    * { box-sizing:border-box; }
+    html { background:var(--ink); }
+    body { margin:0; color:var(--ink); background:var(--paper); font:17px/1.55 Georgia, 'Times New Roman', serif; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.28; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E"); }
+    header { min-height:78vh; padding:clamp(28px,6vw,84px); display:grid; grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr); gap:7vw; align-items:end; background:var(--ink); color:var(--paper); position:relative; overflow:hidden; }
+    header::after { content:"403"; position:absolute; right:-.05em; top:-.25em; color:#211f1b; font:bold min(52vw,620px)/1 Arial Black, sans-serif; letter-spacing:-.12em; z-index:0; }
+    header > * { position:relative; z-index:1; }
+    .kicker,.label,.stamp { font:700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.13em; text-transform:uppercase; }
+    .kicker { color:#ff8a4c; }
+    h1 { max-width:900px; margin:.2em 0 .28em; font:italic clamp(56px,9vw,132px)/.85 Georgia, serif; letter-spacing:-.055em; }
+    .lede { max-width:740px; margin:0; color:#d8d0c2; font-size:clamp(19px,2vw,27px); }
+    .verdict { align-self:center; border:1px solid #5f584d; padding:25px; transform:rotate(1.5deg); background:#1c1a17; box-shadow:12px 12px 0 var(--orange); }
+    .verdict strong { display:block; margin:.18em 0; color:white; font:700 58px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .verdict p { margin:0; color:#bbb2a4; }
+    main { position:relative; max-width:1240px; margin:auto; padding:clamp(48px,8vw,110px) clamp(22px,5vw,70px); }
+    .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:90px; }
+    .metric { background:var(--paper); padding:30px; }
+    .metric b { display:block; color:var(--orange); font:700 clamp(34px,5vw,64px)/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:-.06em; }
+    .metric span { color:var(--muted); }
+    h2 { margin:0 0 28px; font:italic clamp(37px,5vw,68px)/1 Georgia, serif; letter-spacing:-.035em; }
+    .case { display:grid; grid-template-columns:240px 1fr; gap:45px; padding:45px 0; border-top:2px solid var(--ink); }
+    .quote { margin:0; font-size:23px; line-height:1.3; }
+    .quote::before { content:'“'; color:var(--orange); font-size:56px; line-height:0; vertical-align:-.4em; margin-right:4px; }
+    .case-body { display:grid; grid-template-columns:1fr 1fr; gap:34px; }
+    .evidence,.fix { padding:24px; border-left:5px solid; background:rgba(255,255,255,.32); }
+    .evidence { border-color:var(--blue); }
+    .fix { border-color:var(--green); }
+    .label { display:block; margin-bottom:10px; }
+    .evidence .label { color:var(--blue); }
+    .fix .label { color:var(--green); }
+    p { margin:.25em 0 .8em; }
+    code { padding:.12em .35em; background:#ded6c7; font:14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .trace { margin:90px 0; padding:clamp(28px,5vw,60px); background:#e6dcc9; border:1px solid #b7aa94; box-shadow:10px 10px 0 #d0c4ae; }
+    .bar { display:grid; grid-template-columns:31.4fr 168.1fr 55.9fr; height:44px; margin:24px 0 12px; border:2px solid var(--ink); }
+    .bar span:nth-child(1) { background:var(--blue); }
+    .bar span:nth-child(2) { background:var(--orange); }
+    .bar span:nth-child(3) { background:#847467; }
+    .legend { display:flex; flex-wrap:wrap; gap:18px 28px; font:13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .legend i { display:inline-block; width:12px; height:12px; margin-right:7px; vertical-align:-1px; }
+    .note { color:var(--muted); font-size:15px; }
+    .share { margin:90px 0 0; padding:clamp(28px,5vw,60px); color:var(--paper); background:var(--ink); box-shadow:10px 10px 0 var(--orange); }
+    .share h2 { color:white; }
+    .share pre { margin:24px 0; padding:24px; overflow:auto; white-space:pre-wrap; color:#eee5d7; background:#25221e; border:1px solid #514a40; font:15px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .copy { appearance:none; padding:12px 18px; color:#281307; background:var(--orange); border:0; border-radius:3px; box-shadow:4px 4px 0 #8d3510; font:700 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; cursor:pointer; }
+    .copy:focus-visible { outline:3px solid white; outline-offset:4px; }
+    footer { display:flex; justify-content:space-between; gap:24px; padding:30px clamp(22px,5vw,70px); background:var(--orange); color:#291307; font:700 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; text-transform:uppercase; letter-spacing:.07em; }
+    @media (max-width:820px) { header { min-height:auto; grid-template-columns:1fr; padding-bottom:70px; } .verdict { max-width:360px; } .summary { grid-template-columns:1fr; } .case { grid-template-columns:1fr; gap:22px; } .case-body { grid-template-columns:1fr; } }
+    @media print { header { min-height:0; padding:35px; } body::before,header::after { display:none; } .case,.trace { break-inside:avoid; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="kicker">Artboy / task 403 / trace review</span>
+      <h1>Luke was right.</h1>
+      <p class="lede">The export loop, memory pressure, image-switch glitch, overlong names, black gap brush, and missing rotation all had concrete fixes. This field report maps each complaint to trace evidence and the implementation.</p>
+    </div>
+    <aside class="verdict">
+      <span class="stamp">Trace payload reduction</span>
+      <strong>≈86%</strong>
+      <p>Derived images are no longer packed into trace exports; source uploads plus deterministic events remain.</p>
+    </aside>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="Trace summary">
+      <div class="metric"><b>261 MB</b><span>unpacked trace archive</span></div>
+      <div class="metric"><b>1,236</b><span>recorded events</span></div>
+      <div class="metric"><b>7×</b><span>the same 10-image batch exported</span></div>
+    </section>
+
+    <h2>Complaint → evidence → fix</h2>
+
+    <article class="case">
+      <p class="quote">Artboy is kinda buggy with exports.</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Trace evidence</span><p>Events 348–418 contain seven exports of essentially the same ten accepted portraits. The UI left the ZIP button live during rendering, so repeat clicks started overlapping jobs.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>A synchronous export guard now rejects overlap, every export button disables, and progress reports <code>Rendering n/total</code> before packing. Duplicate names receive deterministic <code>(2)</code> suffixes.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <p class="quote">It’s just using a lot of memory… The trace might be what’s making it take a lot.</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Trace evidence</span><p>146 final PNGs consumed 55.9 MB and 48 derived split PNGs consumed 168.1 MB. Together, derived artifacts were 87.7% of all recorded blob bytes. Many finals were byte-identical repeats.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>Trace captures source uploads as blobs, but records split, cut, rotate, and export products as metadata. Old stored traces also export source blobs only. The full edit log remains replayable without carrying every deterministic bitmap.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <p class="quote">Whenever I close an image… the proceeding image becomes a copy of the one before.</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Code-path finding</span><p>After deletion, React could select record B while the decoded <code>source</code> state still held record A. The next decode corrected it later, but the intermediate render and mask request were visibly wrong. The trace records 64 deletes and immediate successor views—the exact trigger pattern.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>Decoded pixels now carry their owning image ID. The editor receives a source only when that ID matches the current record, so image changes go briefly blank instead of ever showing a neighbor’s pixels. Zoom refits only after the matched source arrives.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <p class="quote">Could it just do the first two words?</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Trace evidence</span><p>The trace starts with captions such as <code>GARY GRA LONG-TIME RUNNER…</code>, then records Luke manually reducing the value to <code>GARY GRA</code> before export.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>Automatic and boxed OCR now keep only the first two whitespace-delimited words. Export applies the same rule to legacy long names, while collision suffixes preserve every file.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <p class="quote">Would prefer the brush be the fill color, not black.</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Behavior finding</span><p>The Border tool previewed black and committed into <code>edits.strokes</code>, which permanently added black ink even when the intent was only to dam a fill leak.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>Border now previews in the selected fill color and commits to <code>edits.seals</code>. Seals still block the background flood, but render as fill rather than changing the portrait’s linework.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <p class="quote">Would love a rotate function.</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Requested capability</span><p>No rotate control or transform existed in the editor or export path.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>A free-rotation control accepts any angle from −180° to +180° in 0.1° steps. It remaps strokes, seals, paint, erases, cutouts, reopen points, graft translations, crop, and edge trims around the expanded canvas. One Undo restores the exact pre-rotation source and edits.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <p class="quote">I’m cropping the sides of everything manually.</p>
+      <div class="case-body">
+        <div class="evidence"><span class="label">Trace evidence</span><p>Only two drag-crop edits appear in the captured session, but the processed masks already identify exactly which pixels will remain visible. That makes repeated handle-dragging unnecessary.</p></div>
+        <div class="fix"><span class="label">Implemented</span><p>The Crop tool now has <code>Fit figure +30px</code>. It finds the processed ink/fill bounds and sets an editable crop with a 30px buffer. Final PNG trimming uses the same 30px margin for consistent output.</p></div>
+      </div>
+    </article>
+
+    <section class="trace">
+      <span class="label">What occupied the trace</span>
+      <h2>Mostly pictures Artboy could rebuild.</h2>
+      <div class="bar" role="img" aria-label="31.4 megabytes source uploads, 168.1 megabytes split PNGs, 55.9 megabytes final PNGs"><span></span><span></span><span></span></div>
+      <div class="legend"><span><i style="background:#2255ad"></i>uploads · 31.4 MB</span><span><i style="background:#f26b21"></i>splits · 168.1 MB</span><span><i style="background:#847467"></i>finals · 55.9 MB</span></div>
+      <p class="note">Source: <code>artboy-trace-2026-07-13-02-32-10.zip</code>. Figures are uncompressed member sizes. The archive also contains a 5.4 MB JSONL event log and metadata. The source-ID diagnosis is an inference from the matching delete/view sequence plus the pre-fix state flow; the trace does not record canvas frames.</p>
+    </section>
+
+    <section class="share">
+      <span class="label">Copy / paste for Luke</span>
+      <h2>WhatsApp changelog</h2>
+      <pre id="whatsapp">Artboy update 🎨
+
+• Exports can’t accidentally start multiple times anymore, and they show progress while rendering.
+• Closing an image won’t make the next portrait look like a copy of it.
+• AI filenames now keep just the first two words (usually first + last name).
+• The Border brush now uses the fill color instead of adding a black line.
+• New free-rotate control (any angle from −180° to +180°, down to 0.1°) — and Undo works after rotating.
+• New “Fit figure +30px” crop button, so no more dragging every side by hand.
+• Final PNGs keep a consistent 30px buffer around the artwork.
+• Trace files are about 86% smaller and use much less memory when packaging.
+
+Your existing edits are still saved locally as before.</pre>
+      <button class="copy" type="button" onclick="copyChangelog(this)">Copy changelog</button>
+    </section>
+  </main>
+
+  <footer><span>Verified: TypeScript + production Vite build</span><span>Deployment requested · runs after merge</span></footer>
+  <script>
+    async function copyChangelog(button) {
+      const text = document.getElementById('whatsapp').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copied ✓';
+      } catch (_) {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('whatsapp'));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = 'Selected — press ⌘C';
+      }
+    }
+  </script>
+</body>
+</html>
